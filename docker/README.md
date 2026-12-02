@@ -28,7 +28,8 @@ The container runs the branch that is checked out.
 ## Run
 
 Start the planning server and the trajectory conversion service first, on the same
-`ROS_DOMAIN_ID` (`.env`).
+`ROS_DOMAIN_ID` (`.env`). Use the same `RMW_IMPLEMENTATION` as the server and the robot; the
+[workshop quick start](../README.md#workshop-quick-start) uses `rmw_cyclonedds_cpp`.
 
 ```sh
 docker compose run --rm revised_planning_client_py          # plan once

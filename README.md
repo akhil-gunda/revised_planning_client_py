@@ -12,6 +12,37 @@ The nodes are independent. The planning client never changes the scene, the modi
 never plans, and the executor only runs what was planned. A scene change goes into the server's **live** environment: it stays for every
 later planning request until it is removed.
 
+## Workshop quick start
+
+Start the workshop from [`tesseract_docker`](https://github.com/akhil-gunda/tesseract_docker/tree/ros2). With the robot, the server and RViz running
+(steps 1 to 4 there), plan from the `tesseract_docker` folder:
+
+```bash
+docker compose run --rm revised_planning_client_py
+```
+
+The run ends with `Planning succeeded`. In RViz, open the **Trajectory** tab of TesseractWorkbench.
+Keep RViz open while planning: it only receives trajectories sent while it runs. To run the plan on
+the mock robot, see "Execute" in the `tesseract_docker` README.
+
+### Try other examples
+
+Edit these four lines in `config/revised_planning_client.yaml` (in
+`tesseract_docker/workspace/src/planning_playground/revised_planning_client_py`), save, and run the
+command above again. No rebuild is needed.
+
+| `program` | `task_name` | `profiles_file` | `trajectory_name` |
+| --- | --- | --- | --- |
+| `three_waypoints` (default) | `CartesianPipeline` | `config/planner_profiles.yaml` | `three_waypoints` |
+| `constraint_ee_down` | `TrajOptPipeline` | `profiles/constraint_ee_down_profile.yaml` | `ee_down` |
+| `constraint_ee_down` | `DescartesFPipeline` | `profiles/constraint_ee_down_profile.yaml` | `ee_down_descartes` |
+| `whiteboard_write` | `CartesianPipeline` | `config/planner_profiles.yaml` | `whiteboard` |
+
+Not every combination finds a solution. A failed run names the failing step, for example
+`OPT_PENALTY_ITERATION_LIMIT` (the optimizer did not converge) or `Contact(s) found` (collision).
+
+## Details
+
 The clients run in Docker, from [docker/](docker/README.md). Start the planning server and the
 trajectory conversion service first, on the same `ROS_DOMAIN_ID`. Then, in `docker/`:
 
