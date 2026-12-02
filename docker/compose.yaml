@@ -3,29 +3,57 @@
 # tesseract_docker/compose.yaml includes this file.
 name: revised_planning_client_py
 
+# One image for every service of this repository.
+x-service: &service
+  image: revised_planning_client_py:jazzy-0.35
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+    args:
+      CURRENT_UID: ${CURRENT_UID:-1000:1000}
+  user: ${CURRENT_UID:-1000:1000}
+  network_mode: host
+  # With the server and the robot on the same host, Fast DDS uses shared memory.
+  ipc: host
+  environment: &ros-environment
+    ROS_LOG_DIR: /tmp
+    RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+    ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+
+# The checkout over the source the image was built from (symlink install): edited config, profiles,
+# scenes and programs are used without a rebuild, and what the web UI saves lands in the checkout.
+x-source: &source ..:/opt/revised_planning_client/src/revised_planning_client_py
+
 services:
   # One-off container. Without a command it plans once:
   #   docker compose run --rm revised_planning_client_py
   # With a command it runs that instead, e.g. another client:
   #   docker compose run --rm revised_planning_client_py ros2 launch revised_planning_client_py modify_scene_client.launch.py scene:=collision_scene
   revised_planning_client_py:
-    image: revised_planning_client_py:jazzy-0.35
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
-      args:
-        CURRENT_UID: ${CURRENT_UID:-1000:1000}
-    user: ${CURRENT_UID:-1000:1000}
+    <<: *service
     hostname: revised_planning_client_py
-    network_mode: host
-    # With the server and the robot on the same host, Fast DDS uses shared memory.
-    ipc: host
-    environment:
-      ROS_LOG_DIR: /tmp
-      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
-      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
-    # The checkout over the source the image was built from (symlink install): edited config,
-    # profiles, scenes and programs are used without a rebuild.
     volumes:
-      - ..:/opt/revised_planning_client/src/revised_planning_client_py
+      - *source
     command: ["ros2", "launch", "revised_planning_client_py", "revised_planning_client.launch.py"]
+
+  # Planning UI in the browser, on http://localhost:${WEB_PORT:-8080}. Needs the planning server, the
+  # conversion service and kinematics_service. The robot descriptions are mounted where the planning
+  # server has them, because the mesh paths come from the server.
+  planning_web:
+    <<: *service
+    container_name: tesseract_planning_web
+    hostname: tesseract_planning_web
+    environment:
+      <<: *ros-environment
+      WEB_PORT: ${WEB_PORT:-8080}
+    volumes:
+      - *source
+      - type: image
+        source: ${ROBOT_DESCRIPTIONS_IMAGE:-simple_ur_cell_descriptions:jazzy}
+        target: /opt/robot_descriptions
+        image:
+          subpath: opt/robot_descriptions
+    command:
+      - bash
+      - -c
+      - exec ros2 launch revised_planning_client_py planning_web.launch.py port:="$${WEB_PORT}"

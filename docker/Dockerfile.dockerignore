@@ -6,6 +6,7 @@
 !launch/
 !profiles/
 !resource/
+!robots/
 !revised_planning_client_py/
 !scenes/
 !package.xml

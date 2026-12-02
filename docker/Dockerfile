@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Build context: the repository root (see compose.yaml).
-# The Python clients only need ROS 2 and the message packages of the planning server, so the image is
-# based on ros-base instead of the Tesseract image.
+# The Python clients and the web UI only need ROS 2 and the message packages of the planning server,
+# so the image is based on ros-base instead of the Tesseract image.
 
 ARG ROS_DISTRO=jazzy
 ARG BASE_IMAGE=ros:${ROS_DISTRO}-ros-base
@@ -19,12 +19,20 @@ RUN apt-get update \
         git \
         openssh-client \
         python3-colcon-common-extensions \
+        python3-pip \
         python3-vcstool \
         ros-${ROS_DISTRO}-control-msgs \
+        ros-${ROS_DISTRO}-controller-manager-msgs \
+        ros-${ROS_DISTRO}-interactive-markers \
+        ros-${ROS_DISTRO}-ur-dashboard-msgs \
         ros-${ROS_DISTRO}-octomap-msgs \
         ros-${ROS_DISTRO}-ros-industrial-cmake-boilerplate \
         ros-${ROS_DISTRO}-rmw-cyclonedds-cpp \
     && rm -rf /var/lib/apt/lists/*
+
+# The web UI: browser 3D view and the robot's mesh files.
+RUN pip install --no-cache-dir --break-system-packages \
+        viser==1.1.1 trimesh==5.2.2 pycollada==0.9.3
 
 RUN user_id="${CURRENT_UID%%:*}" \
     && group_id="${CURRENT_UID##*:}" \
@@ -65,6 +73,7 @@ RUN \
           tesseract_msgs \
           tesseract_planning_profile_msgs \
           tesseract_planning_instruction_msgs \
+          tesseract_planning_kinematics_msgs \
         --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
     && rm -rf build log src
 

@@ -5,6 +5,11 @@ repositories:
     type: git
     url: https://github.com/ROS-Industrial-Session-C/tesseract_planning_interfaces.git
     version: ros2
+  # Only for tesseract_planning_kinematics_msgs (web UI).
+  revised_planning_server:
+    type: git
+    url: https://github.com/akhil-gunda/revised_planning_server.git
+    version: ros2
   # Only for tesseract_msgs. Same version as in the planning server's image
   # (ghcr.io/tesseract-robotics/tesseract_ros2:jazzy-0.35).
   tesseract_ros2:
