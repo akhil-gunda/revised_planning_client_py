@@ -12,8 +12,8 @@ packages from `dependencies.repos` and this repository:
 - `tesseract_msgs` from `tesseract_ros2` `0.35.0`, the version in the planning server's image. If the
   message definitions differ, the client and the server do not find each other.
 
-`tesseract_planning_interfaces` is cloned over SSH, so an SSH agent with access to it is required
-during the build.
+The dependencies are cloned over HTTPS from public repositories; no credentials are needed during the
+build.
 
 ```sh
 export CURRENT_UID="$(id -u):$(id -g)"
