@@ -56,11 +56,11 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # The message packages the client uses. Only these are built from the cloned repositories.
 COPY docker/dependencies.repos /opt/planning_dependencies/dependencies.repos
 
-RUN --mount=type=ssh \
+RUN \
     mkdir -p -m 700 /root/.ssh \
     && cd /opt/planning_dependencies \
     && mkdir -p src \
-    && GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
+    && GIT_TERMINAL_PROMPT=0 \
        vcs import --shallow --input dependencies.repos src \
     && source /opt/tesseract_ros2/install/setup.bash \
     && colcon build \

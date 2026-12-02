@@ -9,8 +9,8 @@ planning UIs, the trajectory executor and an idle shell.
 `ghcr.io/tesseract-robotics/tesseract_ros2:jazzy-0.35` image plus the message packages in
 `dependencies.repos`, the web UI's Python packages and this repository.
 
-The dependencies are cloned over SSH, so an SSH agent with access to the repositories is
-required during the build.
+The dependencies are cloned over HTTPS from public repositories; no credentials are needed
+during the build.
 
 ```sh
 export CURRENT_UID="$(id -u):$(id -g)"

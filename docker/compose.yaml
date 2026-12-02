@@ -14,8 +14,6 @@ x-service: &service
   build:
     context: ..
     dockerfile: docker/Dockerfile
-    ssh:
-      - default
     args:
       CURRENT_UID: ${CURRENT_UID:-1000:1000}
   user: ${CURRENT_UID:-1000:1000}
