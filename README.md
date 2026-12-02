@@ -6,6 +6,7 @@ Python clients for the revised Tesseract planning server.
 | --- | --- |
 | `revised_planning_client` | Sends one planning goal (`GetMotionPlan`) and publishes the planned trajectory. |
 | `modify_scene_client` | Adds or removes one object (box, sphere or cylinder) in the server's live environment. |
+| `planning_web` | Planning UI in a browser (Viser), see [docs/UI_GUIDE.md](docs/UI_GUIDE.md). |
 | `trajectory_executor` | Runs the latest planned trajectory on the controller when called. |
 
 The nodes are independent. The planning client never changes the scene, the modify scene client
@@ -27,19 +28,24 @@ the mock robot, see "Execute" in the `tesseract_docker` README.
 
 ### Try other examples
 
-Edit these four lines in `config/revised_planning_client.yaml` (in
+Edit these four lines in [`config/revised_planning_client.yaml`](config/revised_planning_client.yaml) (in
 `tesseract_docker/workspace/src/planning_playground/revised_planning_client_py`), save, and run the
 command above again. No rebuild is needed.
 
 | `program` | `task_name` | `profiles_file` | `trajectory_name` |
 | --- | --- | --- | --- |
-| `three_waypoints` (default) | `CartesianPipeline` | `config/planner_profiles.yaml` | `three_waypoints` |
-| `constraint_ee_down` | `TrajOptPipeline` | `profiles/constraint_ee_down_profile.yaml` | `ee_down` |
-| `constraint_ee_down` | `DescartesFPipeline` | `profiles/constraint_ee_down_profile.yaml` | `ee_down_descartes` |
-| `whiteboard_write` | `CartesianPipeline` | `config/planner_profiles.yaml` | `whiteboard` |
+| [`three_waypoints`](revised_planning_client_py/programs/three_waypoints.py) (default) | `CartesianPipeline` | [`config/planner_profiles.yaml`](config/planner_profiles.yaml) | `three_waypoints` |
+| [`constraint_ee_down`](revised_planning_client_py/programs/constraint_ee_down.py) | `TrajOptPipeline` | [`profiles/constraint_ee_down_profile.yaml`](profiles/constraint_ee_down_profile.yaml) | `ee_down` |
+| [`constraint_ee_down`](revised_planning_client_py/programs/constraint_ee_down.py) | `DescartesFPipeline` | [`profiles/constraint_ee_down_profile.yaml`](profiles/constraint_ee_down_profile.yaml) | `ee_down_descartes` |
+| [`whiteboard_write`](revised_planning_client_py/programs/whiteboard_write.py) | `CartesianPipeline` | [`config/planner_profiles.yaml`](config/planner_profiles.yaml) | `whiteboard` |
 
 Not every combination finds a solution. A failed run names the failing step, for example
 `OPT_PENALTY_ITERATION_LIMIT` (the optimizer did not converge) or `Contact(s) found` (collision).
+
+## Web UI
+
+`planning_web` plans in the browser. Start it from `tesseract_docker` (step 7 of its README), then
+read the [UI guide](docs/UI_GUIDE.md).
 
 ## Details
 
@@ -66,13 +72,13 @@ ros2 launch revised_planning_client_py revised_planning_client.launch.py
 
 It waits for the server and a complete `/joint_states` message, then plans the program (section 2; empty `program` plans from the current joints to `target_position` / `target_orientation`)
 with the pipeline in `task_name`. All parameters are in
-`config/revised_planning_client.yaml` and are listed in [config/README.md](config/README.md). A run
+[`config/revised_planning_client.yaml`](config/revised_planning_client.yaml) and are listed in [config/README.md](config/README.md). A run
 that works ends with `Planning succeeded: N trajectory states`. The yaml is read at launch, so editing
 it needs no rebuild.
 
 ## 2. Example programs
 
-A program (a module in `revised_planning_client_py/programs/`) says what to plan: waypoints and the profile name that selects the planner settings.
+A program (a module in [`revised_planning_client_py/programs/`](revised_planning_client_py/programs/)) says what to plan: waypoints and the profile name that selects the planner settings.
 Set `program` (and `profiles_file`, `trajectory_name`) in `config/revised_planning_client.yaml`, then launch:
 
 ```bash
@@ -81,12 +87,12 @@ ros2 launch revised_planning_client_py revised_planning_client.launch.py
 
 | Program | What it plans |
 | --- | --- |
-| `three_waypoints` | The tool passes three poses in order, close to the table. The shortest program: read it first. |
-| `constraint_ee_down` | Six waypoints along a line with the tool pointing down; yaw is free. |
-| `collision` | Round a box, with a collision-config variant chosen by `PROFILE`. |
-| `whiteboard_write` | Writes text on a flat board. |
+| [`three_waypoints`](revised_planning_client_py/programs/three_waypoints.py) | The tool passes three poses in order, close to the table. The shortest program: read it first. |
+| [`constraint_ee_down`](revised_planning_client_py/programs/constraint_ee_down.py) | Six waypoints along a line with the tool pointing down; yaw is free. |
+| [`collision`](revised_planning_client_py/programs/collision.py) | Round a box, with a collision-config variant chosen by `PROFILE`. |
+| [`whiteboard_write`](revised_planning_client_py/programs/whiteboard_write.py) | Writes text on a flat board. |
 
-The planner profiles of an example are in `profiles/<name>_profile.yaml` (`config/planner_profiles.yaml` if it
+The planner profiles of an example are in [`profiles/`](profiles/)`<name>_profile.yaml` ([`config/planner_profiles.yaml`](config/planner_profiles.yaml) if it
 has none). Set `task_name` (the pipeline) in `config/revised_planning_client.yaml` before launching, and for
 `collision` add its box first with `scene:=collision_scene` (see section 3).
 Edits to the yaml files and the programs are used on the next run. Adding a new file to `profiles/` or
@@ -99,19 +105,19 @@ docker compose build
 ## 3. Modify scene client
 
 Run it **before** the planning client when a plan needs an object in the scene (the `collision`
-program needs the box). A program's scene is the file `scenes/<name>.yaml`:
+program needs the box). A program's scene is the file [`scenes/`](scenes/)`<name>.yaml`:
 
 ```bash
 ros2 launch revised_planning_client_py modify_scene_client.launch.py scene:=collision_scene
 ros2 launch revised_planning_client_py modify_scene_client.launch.py scene:=collision_scene modify_scene:=remove
 ```
 
-Without `scene:` it reads `config/modify_scene_client.yaml`. A new scene is a copy of
-`scenes/collision_scene.yaml`; adding a file needs one rebuild.
+Without `scene:` it reads [`config/modify_scene_client.yaml`](config/modify_scene_client.yaml). A new scene is a copy of
+[`scenes/collision_scene.yaml`](scenes/collision_scene.yaml); adding a file needs one rebuild.
 
 It reads the environment's name from `/<monitor_namespace>/get_tesseract_information`, sends the change
 to `/<monitor_namespace>/modify_tesseract` and exits: code 0 once the environment accepted it, 1 if it
-was rejected or a service did not answer. The parameters (object name, shape, size, position, parent, `modify_scene`) are in `config/modify_scene_client.yaml`
+was rejected or a service did not answer. The parameters (object name, shape, size, position, parent, `modify_scene`) are in [`config/modify_scene_client.yaml`](config/modify_scene_client.yaml)
 and in each scene file.
 
 To remove the object, set `modify_scene: remove` (only the name is used) and run it once. Parameters can
@@ -142,4 +148,4 @@ differ from `joint_names`, the waypoint times do not increase, or the arm is fur
 `start_tolerance` from the first waypoint.
 
 Its parameters (`trajectory_topic`, `controller_action`, `joint_names`, `start_tolerance`, `goal_time_tolerance`,
-`clear_after_success`) have defaults in `trajectory_executor.py`.
+`clear_after_success`) have defaults in [`trajectory_executor.py`](revised_planning_client_py/trajectory_executor.py).
