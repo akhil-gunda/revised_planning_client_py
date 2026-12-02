@@ -67,9 +67,9 @@ profiles:
             default_margin: 0.0
             pair_margin_override_type: MODIFY
             pair_margins:
-              - {first_link: table, second_link: egp64_base_link, margin: 0.04}
-              - {first_link: table, second_link: egp64_left_finger, margin: 0.04}
-              - {first_link: table, second_link: egp64_right_finger, margin: 0.04}
+              - {first_link: table, second_link: egu50_base_link, margin: 0.04}
+              - {first_link: table, second_link: egu50_jaw_left, margin: 0.04}
+              - {first_link: table, second_link: egu50_jaw_right, margin: 0.04}
           collision_check_config: &lvs_table
             evaluator_type: LVS_DISCRETE
             longest_valid_segment_length: 0.02
@@ -81,9 +81,9 @@ profiles:
             default_margin: 0.0
             pair_margin_override_type: MODIFY
             pair_margins:
-              - {first_link: table, second_link: egp64_base_link, margin: 0.02}
-              - {first_link: table, second_link: egp64_left_finger, margin: 0.02}
-              - {first_link: table, second_link: egp64_right_finger, margin: 0.02}
+              - {first_link: table, second_link: egu50_base_link, margin: 0.02}
+              - {first_link: table, second_link: egu50_jaw_left, margin: 0.02}
+              - {first_link: table, second_link: egu50_jaw_right, margin: 0.02}
           collision_check_config: *lvs_table
           collision_coeff_data:
             default_coefficient: 20.0
