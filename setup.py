@@ -22,6 +22,10 @@ setup(
             glob(os.path.join('config', '*.yaml')),
         ),
         (
+            os.path.join('share', package_name, 'robots'),
+            glob(os.path.join('robots', '*.yaml')),
+        ),
+        (
             os.path.join('share', package_name, 'profiles'),
             glob(os.path.join('profiles', '*.yaml')),
         ),
@@ -50,6 +54,8 @@ setup(
             'revised_planning_client_py.revised_planning_client:main',
             'modify_scene_client = '
             'revised_planning_client_py.modify_scene_client:main',
+            'planning_web = '
+            'revised_planning_client_py.planning_web.main:main',
             'trajectory_executor = '
             'revised_planning_client_py.trajectory_executor:main',
             'tf_target_client = '

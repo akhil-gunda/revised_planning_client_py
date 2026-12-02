@@ -1,0 +1,35 @@
+# Dual FR3 test: both_arms
+revised_planning_client:
+  ros__parameters:
+    program: dual_fr3_joint_target
+    profiles_file: profiles/joint_target_profile.yaml
+    trajectory_name: dual_fr3_both
+    action_name: tesseract_get_structured_motion_plan
+    trajectory_output: tesseract
+    tesseract_trajectory_topic: /tesseract_joint_trajectory_workbench
+    trajectory_conversion_service: /trajectory_conversion/ros_to_tesseract
+    trajectory_conversion_timeout: 5.0
+    monitor_namespace: revised_planning_server
+    explain: true
+    task_name: FreespacePipeline
+    executor_name: TaskflowExecutor
+    manipulator: both_arms
+    working_frame: world
+    tcp_frame: left_fr3_hand_tcp
+    manipulator_ik_solver: ""
+    request_timeout: 90.0
+    joint_names:
+      - left_fr3_joint1
+      - left_fr3_joint2
+      - left_fr3_joint3
+      - left_fr3_joint4
+      - left_fr3_joint5
+      - left_fr3_joint6
+      - left_fr3_joint7
+      - right_fr3_joint1
+      - right_fr3_joint2
+      - right_fr3_joint3
+      - right_fr3_joint4
+      - right_fr3_joint5
+      - right_fr3_joint6
+      - right_fr3_joint7

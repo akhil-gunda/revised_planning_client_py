@@ -1,0 +1,22 @@
+# Dual FR3 cell (environment 'dual_fr3_cell'): left_arm.
+# Cartesian goals need TrajOptPipeline: the KDL solvers are seeded with zeros, where the FR3 is singular.
+/**:
+  ros__parameters:
+    environment_name: dual_fr3_cell
+    manipulator: left_arm
+    working_frame: world
+    base_link_frame: world # pick_and_place
+    tcp_frame: left_fr3_hand_tcp
+    manipulator_ik_solver: KDLInvKinChainLMA
+    joint_names:
+      - left_fr3_joint1
+      - left_fr3_joint2
+      - left_fr3_joint3
+      - left_fr3_joint4
+      - left_fr3_joint5
+      - left_fr3_joint6
+      - left_fr3_joint7
+    controller_action: /left_arm_controller/follow_joint_trajectory
+    # Largest difference per joint (rad) between the robot and a trajectory's start at which the
+    # executor still runs it. The trajectory controller has no such check; 0.01 is MoveIt's default.
+    start_tolerance: 0.01

@@ -1,0 +1,18 @@
+# Dual FR3 joint move: the task only. The arm comes from robots/dual_fr3_{left,right,both}.yaml:
+#   ros2 launch revised_planning_client_py revised_planning_client.launch.py \
+#     robot:=dual_fr3_left config:=dual_fr3_joint_target_client.yaml
+revised_planning_client:
+  ros__parameters:
+    program: dual_fr3_joint_target # programs/dual_fr3_joint_target.py
+    profiles_file: profiles/joint_target_profile.yaml
+    trajectory_name: dual_fr3_joint_target
+    action_name: tesseract_get_structured_motion_plan
+    trajectory_output: tesseract
+    tesseract_trajectory_topic: /tesseract_joint_trajectory_workbench
+    trajectory_conversion_service: /trajectory_conversion/ros_to_tesseract
+    trajectory_conversion_timeout: 5.0
+    monitor_namespace: revised_planning_server
+    explain: true
+    task_name: FreespacePipeline
+    executor_name: TaskflowExecutor
+    request_timeout: 90.0

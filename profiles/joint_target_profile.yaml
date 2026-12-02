@@ -1,0 +1,17 @@
+# Profiles of the joint_target program (see planner_profiles.yaml for the format).
+# Only this file's entries are sent; anything it does not mention keeps the server's defaults.
+#
+# SLOW lowers the speed of the time parameterization for a first run on a real robot. The scaled
+# joint trajectory controller still scales it further with the teach pendant's speed slider.
+profiles:
+  IterativeSplineParameterizationTask:
+    SLOW:
+      iterative_spline_composite:
+        add_points: true
+        override_limits: false
+        max_velocity_scaling_factor: 0.1
+        max_acceleration_scaling_factor: 0.1
+        minimum_time_delta: 2.220446049250313e-16
+      iterative_spline_move:
+        max_velocity_scaling_factor: 0.1
+        max_acceleration_scaling_factor: 0.1

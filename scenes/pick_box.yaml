@@ -1,0 +1,16 @@
+# Scene of the pick and place example: the box it picks, resting on the table.
+# pick_and_place.py adds and removes this box itself (box_name: pick-box in examples/config/pick_and_place.yaml).
+# Add it by hand to look at it first:
+#   ros2 launch revised_planning_client_py modify_scene_client.launch.py scene:=pick_box
+# Remove it (also when it is left attached or detached by a run) with the same command plus modify_scene:=remove.
+modify_scene_client:
+  ros__parameters:
+    monitor_namespace: revised_planning_server
+    request_timeout: 10.0
+    modify_scene: add # add|remove
+    collision_object_name: pick-box
+    collision_object_shape: box # sphere, cylinder or box
+    collision_object_size: [0.08, 0.08, 0.08] # same as box_size in pick_and_place.yaml
+    collision_object_position: [-0.2, 0.7, 0.04] # same as box_position in pick_and_place.yaml, in base_link
+    collision_object_parent: base_link
+    collision_object_replace: true # adding an existing name replaces it instead of failing

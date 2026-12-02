@@ -16,6 +16,13 @@
   <exec_depend>tf2_ros</exec_depend>
   <exec_depend>tf2_geometry_msgs</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
+  <!-- planning web UI (planning_web); also pip viser, trimesh, pycollada, see docker/Dockerfile -->
+  <exec_depend>controller_manager_msgs</exec_depend>
+  <exec_depend>diagnostic_msgs</exec_depend>
+  <exec_depend>interactive_markers</exec_depend>
+  <exec_depend>tesseract_planning_kinematics_msgs</exec_depend>
+  <exec_depend>ur_dashboard_msgs</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>std_srvs</exec_depend>

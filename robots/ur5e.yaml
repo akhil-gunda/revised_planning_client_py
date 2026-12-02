@@ -1,0 +1,21 @@
+# UR5e of simple_ur_cell (environment 'simple_ur_cell'): the robot facts shared by the client and the
+# trajectory executor. Task choices (program, profiles, pipeline) are in config/.
+/**:
+  ros__parameters:
+    environment_name: simple_ur_cell # the id the planning server must report, else the client stops
+    manipulator: ur_arm
+    working_frame: base_link
+    base_link_frame: base_link # pick_and_place
+    tcp_frame: tool0
+    manipulator_ik_solver: URInvKin
+    joint_names:
+      - shoulder_pan_joint
+      - shoulder_lift_joint
+      - elbow_joint
+      - wrist_1_joint
+      - wrist_2_joint
+      - wrist_3_joint
+    controller_action: /scaled_joint_trajectory_controller/follow_joint_trajectory
+    # Largest difference per joint (rad) between the robot and a trajectory's start at which the
+    # executor still runs it. The trajectory controller has no such check; 0.01 is MoveIt's default.
+    start_tolerance: 0.01
