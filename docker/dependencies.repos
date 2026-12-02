@@ -1,10 +1,10 @@
 repositories:
   tesseract_planning_interfaces:
     type: git
-    url: git@github.com:ISW-IPA-Collaboration/tesseract_planning_interfaces.git
-    version: main
+    url: https://github.com/ROS-Industrial-Session-C/tesseract_planning_interfaces.git
+    version: ros2
   # Only for tesseract_planning_kinematics_msgs. Use the branch the running server is built from.
   revised_planning_server:
     type: git
-    url: git@github.com:ISW-IPA-Collaboration/revised_planning_server.git
+    url: https://github.com/ROS-Industrial-Session-C/revised_planning_server.git
     version: feature/ui-web-prototype
