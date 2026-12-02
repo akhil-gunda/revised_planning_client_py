@@ -11,7 +11,7 @@ revised_planning_client:
     trajectory_conversion_timeout: 5.0
     monitor_namespace: revised_planning_server
     explain: true # request the task graph so a failure names the failing task
-    task_name:  FreespacePipeline # CartesianPipeline # DescartesFPipeline # TrajOptPipeline # OMPLPipeline
+    task_name: CartesianPipeline # FreespacePipeline # DescartesFPipeline # TrajOptPipeline # OMPLPipeline
     executor_name: TaskflowExecutor
     manipulator: ur_arm
     working_frame: base_link
