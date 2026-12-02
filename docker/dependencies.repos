@@ -3,7 +3,7 @@ repositories:
   # Use the branch the running planning server is built from.
   tesseract_planning_interfaces:
     type: git
-    url: git@github.com:ROS-Industrial-Session-C/tesseract_planning_interfaces.git
+    url: https://github.com/ROS-Industrial-Session-C/tesseract_planning_interfaces.git
     version: ros2
   # Only for tesseract_msgs. Same version as in the planning server's image
   # (ghcr.io/tesseract-robotics/tesseract_ros2:jazzy-0.35).
