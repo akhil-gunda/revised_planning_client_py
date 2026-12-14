@@ -1,6 +1,10 @@
 repositories:
-  # tesseract_planning_profile_msgs and tesseract_planning_instruction_msgs.
+  # tesseract_planning_profile_msgs, tesseract_planning_instruction_msgs and
+  # tesseract_planning_kinematics_msgs (web UI).
   # Use the branch the running planning server is built from.
+  # Until tesseract_planning_kinematics_msgs is merged into ROS-Industrial-Session-C, build with
+  # PLANNING_INTERFACES_URL=https://github.com/akhil-gunda/tesseract_planning_interfaces.git
+  # (tesseract_docker/.env sets it).
   tesseract_planning_interfaces:
     type: git
     url: https://github.com/ROS-Industrial-Session-C/tesseract_planning_interfaces.git
