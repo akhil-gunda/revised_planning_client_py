@@ -135,7 +135,7 @@ def fill_message(msg: Any, spec: Any, path: str = '') -> Any:
         if _is_message(current):
             fill_message(current, value, where)
         elif field_type.startswith('sequence<') and '/' in field_type:
-            element_cls = _message_class(field_type)
+            element_cls = message_class(field_type)
             items = value if isinstance(value, list) else [value]
             setattr(msg, key, [
                 fill_message(element_cls(), item, f'{where}[{i}]')
@@ -195,7 +195,7 @@ def _fields(msg: Any):
     return list(msg.get_fields_and_field_types())
 
 
-def _message_class(field_type: str):
+def message_class(field_type: str):
     """'sequence<pkg/Name, 1>' -> the message class pkg.msg.Name."""
     type_name = field_type[len('sequence<'):-1].split(',')[0].strip()
     package, name = type_name.split('/')
