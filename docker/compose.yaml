@@ -29,3 +29,18 @@ services:
     volumes:
       - ..:/opt/revised_planning_client/src/revised_planning_client_py
     command: ["ros2", "launch", "revised_planning_client_py", "revised_planning_client.launch.py"]
+
+  # Keeps the last planned trajectory and runs it when called. Start it before planning.
+  trajectory_executor:
+    image: revised_planning_client_py:jazzy-0.35
+    container_name: trajectory_executor
+    user: ${CURRENT_UID:-1000:1000}
+    network_mode: host
+    ipc: host
+    environment:
+      ROS_LOG_DIR: /tmp
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+    command: >-
+      ros2 run revised_planning_client_py trajectory_executor --ros-args
+      -p controller_action:=/scaled_joint_trajectory_controller/follow_joint_trajectory
