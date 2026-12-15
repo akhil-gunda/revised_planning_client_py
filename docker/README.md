@@ -41,8 +41,7 @@ For example:
 ```sh
 docker compose run --rm revised_planning_client_py \
   ros2 launch revised_planning_client_py modify_scene_client.launch.py scene:=collision_scene
-docker compose run --rm revised_planning_client_py \
-  ros2 run revised_planning_client_py trajectory_executor
+ALLOW_EXECUTION=1 docker compose up -d trajectory_executor
 ```
 
 ## From tesseract_docker

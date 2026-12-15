@@ -12,7 +12,7 @@ All pictures show the UR5e cell on the mock robot.
 - **Middle:** the 3D view. Drag to turn, right-drag to move, scroll to zoom.
 - **Right:** the **Program**, **Profile**, **Results**, **Plan Result Analysis** and **Scene** panels,
   in the order you use them.
-- **Bar at the top:** [**Publish Plan**](#publish-a-plan-to-a-topic).
+- **Bars at the top:** [**Execute**](#execute) and, below it, [**Publish Plan**](#publish-a-plan-to-a-topic).
 - **Box at the bottom right:** **Plan**, playback with its options, the status line and **Reset view**.
   Reset view moves only the camera back to the starting view. It leaves the panels as they are.
 
@@ -108,6 +108,23 @@ one plan, **‹ Older** and **Newer ›** step through them.
   preview.
 - **Compare with previous plans:** what changed between two plans, including settings and the scene.
 - **Plan details and settings sent:** the time per step and the profiles that were sent.
+
+## Execute
+
+Start the executor so that it may move the robot first (`ALLOW_EXECUTION=1 docker compose up -d
+trajectory_executor`, see the [README](../README.md#4-trajectory-executor)). Then open the **Execute** bar at the top.
+
+<img src="images/execute-confirm.png" alt="The confirmation before a motion" width="340">
+
+**Execute** runs the plan you are looking at, after you confirm. Older plans work too, as long as:
+
+- the robot is where the plan starts,
+- the scene hasn't changed since planning, and
+- the gripper hasn't moved.
+
+Plans that can run are marked **can execute** in the **Plan** list of **Results**. If the button is greyed out,
+the line under it says why. **Cancel execution** stops the motion at the controller. It is not an emergency
+stop. While the robot moves you cannot plan, publish a plan or change the scene.
 
 ## Publish a plan to a topic
 

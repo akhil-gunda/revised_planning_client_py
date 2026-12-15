@@ -131,21 +131,29 @@ ros2 run revised_planning_client_py modify_scene_client --ros-args \
 ## 4. Trajectory executor
 
 ```bash
-ros2 run revised_planning_client_py trajectory_executor
+ALLOW_EXECUTION=1 docker compose up -d trajectory_executor   # from this folder's docker/ directory
 ```
 
-It keeps the latest trajectory published on `trajectory_topic` and moves nothing until it is called, so
-the plan can be checked in RViz first:
+Without `ALLOW_EXECUTION=1` the executor never moves the robot: it keeps the plan, reports its status and
+refuses every motion. Started by hand: `ros2 launch revised_planning_client_py trajectory_executor.launch.py
+allow_execution:=true`.
+
+It keeps the latest trajectory published on `trajectory_topic` and moves nothing until it is asked, either by
+the **Execute** bar of the planning web page (which shows what will run and asks for a confirmation) or by
+the services:
 
 ```bash
 ros2 service call /trajectory_executor/execute std_srvs/srv/Trigger
 ros2 service call /trajectory_executor/cancel std_srvs/srv/Trigger   # aborts a running motion
 ```
 
-`execute` sends the trajectory to the controller's `FollowJointTrajectory` action. It is refused when no
-trajectory was received, one is already running, the controller is not available, the trajectory joints
-differ from `joint_names`, the waypoint times do not increase, or the arm is further than
-`start_tolerance` from the first waypoint.
+Before it sends the trajectory to the controller's `FollowJointTrajectory` action it checks, and says why when
+it refuses: execution is allowed; a trajectory was received and none is running; the waypoint times increase;
+the trajectory joints are `joint_names`; the planning server reports `environment_name`; the controller that
+moves these joints is active; the arm is within `start_tolerance` of the first waypoint and standing still;
+and for a UR the robot is running with a normal safety mode. `~/status` (`diagnostic_msgs/DiagnosticStatus`)
+tells whether a motion could start now. Cancelling is not an emergency stop.
 
-Its parameters (`trajectory_topic`, `controller_action`, `joint_names`, `start_tolerance`, `goal_time_tolerance`,
-`clear_after_success`) have defaults in [`trajectory_executor.py`](revised_planning_client_py/trajectory_executor.py).
+Its parameters (`trajectory_topic`, `controller_action`, `joint_names`, `environment_name`, `allow_execution`,
+`start_tolerance`, `goal_time_tolerance`, `clear_after_success`) have defaults, for the UR5e of
+`simple_ur_cell`, in [`trajectory_executor.py`](revised_planning_client_py/trajectory_executor.py).

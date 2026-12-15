@@ -7,5 +7,7 @@ Then read the [UI guide](UI_GUIDE.md).
 
 ## Move the mock robot
 
-The page plans, previews and publishes; it does not execute. To move the mock robot, use steps A1 and
-A4 of the `tesseract_docker` README. They run the plan of the Python client, not the one on the page.
+Start the executor so that it may move the robot (`ALLOW_EXECUTION=1 docker compose up -d
+trajectory_executor`), plan, and press **Execute** in the floating bar at the top right. The bar says what is
+against it (no executor, the arm is not at the plan's start, the scene changed since the plan), and a press
+shows what will run and asks for a confirmation. **Cancel execution** is not an emergency stop.
