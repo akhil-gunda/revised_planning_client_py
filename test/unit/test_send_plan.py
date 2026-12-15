@@ -12,8 +12,9 @@ from std_msgs.msg import String
 from trajectory_msgs.msg import JointTrajectory
 
 from revised_planning_client_py.planning_ui import sending
+from revised_planning_client_py.planning_ui.ros.executor_client import trajectory_message
 from revised_planning_client_py.planning_ui.ros.trajectory_sender import (
-    TrajectorySender, full_name, name_problem, trajectory_message)
+    TrajectorySender, full_name, name_problem)
 from revised_planning_client_py.planning_web.send_panel import NO_TOPIC, topic_options
 
 
@@ -65,7 +66,7 @@ def test_the_message_carries_the_plan():
     assert (message.header.stamp.sec, message.header.stamp.nanosec) == (0, 0)
 
 
-def test_the_message_without_accelerations():
+def test_the_message_of_execute_has_no_accelerations():
     message = trajectory_message(['a'], [(0.0,)], [(0.0,)], [0.0])
 
     assert list(message.points[0].accelerations) == []
@@ -197,18 +198,3 @@ def test_all_topics_are_listed_with_trajectory_topics_first(graph):
     spin_until(lambda: {'/send_test/a_text', '/send_test/z_trajectory'} <= set(sender.topics))
 
     assert sender.topics.index('/send_test/z_trajectory') < sender.topics.index('/send_test/a_text')
-
-
-def test_start_distance_names_the_worst_joint_and_refuses_nan():
-    distance, joint = sending.start_distance([0.0, 1.0], ('a', 'b'), {'a': 0.001, 'b': 1.02})
-
-    assert (round(distance, 3), joint) == (0.02, 'b')
-    assert sending.start_distance([0.0, 1.0], ('a', 'b'), {'a': math.nan, 'b': 1.0})[0] is None
-
-
-def test_a_moved_gripper_is_seen():
-    planned = {'a': 0.0, 'grip': 0.01, 'unpublished': 3.0}
-
-    assert sending.moved_other_joints(planned, ('a', 'b'), {'a': 9.0, 'grip': 0.0105}, 0.01, ('grip',)) is None
-    assert "'grip'" in sending.moved_other_joints(planned, ('a', 'b'), {'grip': 0.015}, 0.01, ('grip',))
-    assert sending.moved_other_joints(planned, ('a', 'b'), {'grip': math.nan}, 0.01) is not None

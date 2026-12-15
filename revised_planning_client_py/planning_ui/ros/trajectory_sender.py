@@ -6,32 +6,17 @@ trajectory. All ROS calls run on the executor thread (``run``); the UI reads ``s
 """
 
 from dataclasses import dataclass
-from typing import Callable, Iterable, Sequence
+from typing import Callable, Iterable
 
-from builtin_interfaces.msg import Duration as DurationMsg
 from rclpy.duration import Duration
 from rclpy.exceptions import InvalidTopicNameException
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.validate_full_topic_name import validate_full_topic_name
-from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
+from trajectory_msgs.msg import JointTrajectory
 
 MESSAGE_TYPE = 'trajectory_msgs/msg/JointTrajectory'
 STATE_PERIOD = 0.3  # s between looks at the subscribers of the topic
 ACK_TIMEOUT = 0.5   # s to wait for the subscribers to acknowledge a sent trajectory
-
-
-def trajectory_message(joint_names: Sequence[str], positions: Sequence[Sequence[float]],
-                       velocities: Sequence[Sequence[float]], times: Sequence[float],
-                       accelerations: Sequence[Sequence[float]] = ()) -> JointTrajectory:
-    message = JointTrajectory(joint_names=list(joint_names))
-    for position, velocity, seconds in zip(positions, velocities, times):
-        nanoseconds = int(round(seconds * 1e9))
-        message.points.append(JointTrajectoryPoint(
-            positions=[float(v) for v in position], velocities=[float(v) for v in velocity],
-            time_from_start=DurationMsg(sec=nanoseconds // 10 ** 9, nanosec=nanoseconds % 10 ** 9)))
-    for point, acceleration in zip(message.points, accelerations):
-        point.accelerations = [float(v) for v in acceleration]
-    return message
 
 
 @dataclass(frozen=True)

@@ -6,39 +6,12 @@ widgets.
 """
 
 import math
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence
+
+from revised_planning_client_py.execution_checks import moved_other_joints, start_distance
 
 START_TOLERANCE = math.radians(0.5)  # rad: farther from the plan's start is warned about
 JOINT_MAX_AGE = 1.0                  # s: a published joint older than this is not known any more
-PRISMATIC_TOLERANCE = 0.001          # m: a gripper may have moved this far since planning
-
-
-def start_distance(first_positions: Sequence[float], joint_names: Sequence[str],
-                   current: Dict[str, float]) -> Tuple[Optional[float], str]:
-    """The largest difference between the current joints and a trajectory's start, and the joint."""
-    worst, name_of_worst = 0.0, ''
-    for name, planned in zip(joint_names, first_positions):
-        value = current.get(name)
-        if value is None or not math.isfinite(value) or not math.isfinite(planned):
-            return None, name
-        if abs(value - planned) >= worst:
-            worst, name_of_worst = abs(value - planned), name
-    return worst, name_of_worst
-
-
-def moved_other_joints(planned: Dict[str, float], trajectory_joints: Sequence[str],
-                       current: Dict[str, float], tolerance: float,
-                       prismatic: Sequence[str] = ()) -> Optional[str]:
-    """Joints outside the trajectory (a gripper, another arm) that are no longer where the planner
-    saw them. A joint nobody publishes is skipped: the planner used its initial value."""
-    for name, value in planned.items():
-        if name in trajectory_joints or name not in current:
-            continue
-        limit = min(tolerance, PRISMATIC_TOLERANCE) if name in prismatic else tolerance
-        if not abs(current[name] - value) <= limit:  # also refuses NaN
-            return (f"'{name}', which the plan does not move, was at {value:.4f} when planned and is "
-                    f'at {current[name]:.4f} now')
-    return None
 
 
 def blocker(record, stamp) -> str:

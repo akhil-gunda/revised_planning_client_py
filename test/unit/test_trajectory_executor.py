@@ -5,6 +5,7 @@ from control_msgs.action import FollowJointTrajectory
 import pytest
 from rclpy.impl.rcutils_logger import RcutilsLogger
 
+from revised_planning_client_py.planning_ui.ros.executor_client import outcome_of
 from revised_planning_client_py.trajectory_executor import (
     CANCELED, FAILED, SUCCEEDED, TrajectoryExecutor, classify)
 
@@ -50,6 +51,17 @@ def test_ending_motions_with_every_outcome_in_turn_does_not_raise():
 
     assert done == [SUCCEEDED, CANCELED, FAILED, SUCCEEDED]
     assert node._motion is None
+
+
+@pytest.mark.parametrize('status, error, expected', [
+    (GoalStatus.STATUS_ABORTED, 'refused: no', ('refused', 'no')),
+    (GoalStatus.STATUS_ABORTED, 'unknown: lost it', ('unknown', 'lost it')),
+    (GoalStatus.STATUS_ABORTED, 'tolerance violated', ('failed', 'tolerance violated')),
+    (GoalStatus.STATUS_CANCELED, 'cancelled', ('canceled', 'cancelled')),
+    (GoalStatus.STATUS_SUCCEEDED, '', ('succeeded', 'succeeded')),
+])
+def test_the_ui_tells_a_refusal_from_a_failure_and_an_unknown_state(status, error, expected):
+    assert outcome_of(status, error) == expected
 
 
 def test_a_lost_motion_stays_claimed_and_the_client_is_told_once():
