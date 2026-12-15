@@ -14,6 +14,7 @@ ARG CURRENT_UID=1000:1000
 USER root
 
 # octomap-msgs and ros-industrial-cmake-boilerplate: to build tesseract_msgs.
+# controller-manager-msgs and ur-dashboard-msgs: the status checks of the trajectory executor.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         git \
@@ -21,10 +22,12 @@ RUN apt-get update \
         python3-pip \
         python3-vcstool \
         ros-${ROS_DISTRO}-control-msgs \
+        ros-${ROS_DISTRO}-controller-manager-msgs \
         ros-${ROS_DISTRO}-interactive-markers \
         ros-${ROS_DISTRO}-octomap-msgs \
         ros-${ROS_DISTRO}-ros-industrial-cmake-boilerplate \
         ros-${ROS_DISTRO}-rmw-cyclonedds-cpp \
+        ros-${ROS_DISTRO}-ur-dashboard-msgs \
     && rm -rf /var/lib/apt/lists/*
 
 # The web UI: browser 3D view and the robot's mesh files.

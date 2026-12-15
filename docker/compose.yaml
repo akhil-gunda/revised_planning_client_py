@@ -60,9 +60,18 @@ services:
       - exec ros2 launch revised_planning_client_py planning_web.launch.py port:="$${WEB_PORT}"
 
   # Keeps the last planned trajectory and runs it when called. Start it before planning.
+  # It moves the robot only when started with ALLOW_EXECUTION=1:
+  #   ALLOW_EXECUTION=1 docker compose up -d trajectory_executor
   trajectory_executor:
     <<: *service
     container_name: trajectory_executor
-    command: >-
-      ros2 run revised_planning_client_py trajectory_executor --ros-args
-      -p controller_action:=/scaled_joint_trajectory_controller/follow_joint_trajectory
+    # On stop the executor cancels its motion first. ros2 launch as the first process of a container
+    # does not act on SIGTERM; on SIGINT it passes the interrupt on.
+    stop_signal: SIGINT
+    stop_grace_period: 15s
+    command:
+      - ros2
+      - launch
+      - revised_planning_client_py
+      - trajectory_executor.launch.py
+      - allow_execution:=${ALLOW_EXECUTION:-false}
