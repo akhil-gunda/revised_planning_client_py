@@ -1,6 +1,6 @@
 """The browser UI around the shared planning session: the 3D view, the guide docked on the left, the
-panels docked on the right, the floating box with Plan and the playback, and the floating bar
-Publish Plan.
+panels docked on the right, the floating box with Plan and the playback, and the floating bars
+Execute and Publish Plan.
 
 At the start the Program panel is open, the other docked panels are collapsed to a strip with
 their name and the floating bars are collapsed. Reset view moves only the camera back. In the
@@ -30,9 +30,10 @@ SCENE_PERIOD = 0.25   # s between updates of the live robot
 NOTICE_SECONDS = 8.0
 PLAN_BOX_WIDTH = 340
 PROGRAM_WIDTH = 446  # pixels; the other panels on the right open at the width of their column
-BAR_WIDTH = 300      # of the floating bar Publish Plan
-# The floating bars at the top right: pixels from the top.
-BARS = {'Publish Plan': 15}
+BAR_WIDTH = 300      # of the floating bars Execute and Publish Plan
+# The floating bars, one below the other at the top right: pixels from the top. The first covers
+# the others while it is open.
+BARS = {'Execute': 15, 'Publish Plan': 45}
 # The panels on the right, from left to right in the order they are used (Scene: only now and
 # then). It is also the order they are docked in.
 RIGHT_PANELS = ('Program', 'Profile', 'Results', 'Plan Result Analysis', 'Scene')
@@ -78,7 +79,9 @@ class WebApp:
         self._arrange()
         self.plan_panel = PlanPanel(server, s, self.post, self._guarded, self._notify, self.link_poses.get,
                                     self._why_not_plan, results=tabs['Results'],
-                                    analysis=tabs['Plan Result Analysis'], publishing=bars['Publish Plan'][1])
+                                    analysis=tabs['Plan Result Analysis'], execution=bars['Execute'][1],
+                                    publishing=bars['Publish Plan'][1],
+                                    show_execution=bars['Execute'][0].expand)
         self.status_md = gui.add_markdown('connecting…')
         self.view_btn = gui.add_button('Reset view', color='gray', hint='Turns your view back to the '
                                          'starting viewpoint. It changes nothing else.')
@@ -257,8 +260,11 @@ class WebApp:
             self.scene_panel.refresh()
         elif event == 'check':
             self.plan_panel.checks.refresh()
-        elif event == 'readiness':
-            self.plan_panel.refresh_readiness()
+        elif event == 'execution':
+            self.plan_panel.refresh_execution()
+        elif event == 'executed':
+            self.plan_panel.execute.finished()
+            self.plan_panel.refresh()
         elif event == 'send':
             self.plan_panel.send.refresh()
         elif event == 'sent':

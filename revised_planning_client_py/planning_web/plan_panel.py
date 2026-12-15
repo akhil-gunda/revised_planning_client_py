@@ -11,6 +11,7 @@ import numpy as np
 
 from revised_planning_client_py.planning_ui.plan_history import PlanRecord
 from revised_planning_client_py.planning_ui.ros.geometry import compose
+from revised_planning_client_py.planning_web.execute_panel import ExecutePanel
 from revised_planning_client_py.planning_web.joint_plots import JointPlots
 from revised_planning_client_py.planning_web.plan_info import MARKS, PlanInfo
 from revised_planning_client_py.planning_web.plan_check_view import PlanCheckView
@@ -21,7 +22,7 @@ from revised_planning_client_py.planning_web.task_graph_view import TaskGraphVie
 PLAY_PERIOD = 0.05    # s between drawn poses when playing
 PLAY_TIMEOUT = 1.0    # s after which a pose that was not drawn is given up
 PROGRESS_PERIOD = 0.5  # s between updates of the elapsed time
-REFRESH_PERIOD = 0.3  # s between looks at whether a plan can be published
+EXECUTE_PERIOD = 0.3  # s between looks at whether plans can be executed
 START_TOLERANCE = math.radians(0.5)  # farther from a plan's start than this is worth a warning
 SPEEDS = {'0.1×': 0.1, '0.25×': 0.25, '0.5×': 0.5, '1× (planned time)': 1.0, '2×': 2.0}
 PATH_COLOR = (60, 130, 255)           # blue as the plan's ghost
@@ -30,12 +31,12 @@ OLDER, NEWER = '‹ Older', 'Newer ›'
 NONE_SHOWN = '— none shown —'
 
 
-def plan_option(record: PlanRecord) -> str:
+def plan_option(record: PlanRecord, executable: bool = False) -> str:
     """One line of the plan list."""
     text = f'#{record.number} {MARKS.get(record.outcome, "?")} {record.time} · ' \
            f'{record.sent.pipeline.replace("Pipeline", "")}'
     text += f' · {record.duration:.1f} s' if record.result.successful else ''
-    return text
+    return text + (' · can execute' if executable else '')
 
 
 def neighbour(numbers: int, shown: Optional[int], newer: bool) -> int:
@@ -47,11 +48,12 @@ def neighbour(numbers: int, shown: Optional[int], newer: bool) -> int:
 
 class PlanPanel:
     def __init__(self, server, session, post: Callable, guarded: Callable, notify: Callable,
-                 frame_pose: Callable, blocked: Callable[[], str], results, analysis, publishing):
+                 frame_pose: Callable, blocked: Callable[[], str], results, analysis, execution, publishing,
+                 show_execution: Callable[[], None]):
         """Plan and the playback go into the current GUI container, the plans into ``results``,
-        publishing into ``publishing``, and the checks, plots and task
+        Execute into ``execution``, publishing into ``publishing``, and the checks, plots and task
         graph into ``analysis``. ``blocked()``: why planning may not start, or ''.
-        """
+        ``show_execution()``: open what ``execution`` is in."""
         self._server = server
         self._gui = server.gui
         self._session = session
@@ -69,10 +71,11 @@ class PlanPanel:
         self._paths_of = ()
         self._last_play = 0.0
         self._drawing_since: Optional[float] = None
-        self._last_refresh = 0.0
-        self._build(results, analysis, publishing)
+        self._executable: frozenset = frozenset()
+        self._last_execute = 0.0
+        self._build(results, analysis, execution, publishing, show_execution)
 
-    def _build(self, results, analysis, publishing) -> None:
+    def _build(self, results, analysis, execution, publishing, show_execution) -> None:
         gui = self._gui
         self.plan_btn = gui.add_button('Plan', color='green', hint='Plans only: nothing is executed')
         self.cancel_btn = gui.add_button('Cancel planning', color='red', visible=False)
@@ -86,11 +89,14 @@ class PlanPanel:
             self.loop_cb = gui.add_checkbox('Loop', False)
             self.path_cb = gui.add_checkbox('Tool path', True,
                                             hint='The tool positions of the states, joined by straight lines')
+        with execution:
+            self.executor_md = gui.add_markdown('')
+            self.execute = ExecutePanel(self._server, self._session, self._post, self._guarded, self._notify,
+                                        show_execution)
         with publishing:
             self.send = SendPanel(self._server, self._session, self._post, self._guarded, self._notify)
         with results:
             self.plan_md = gui.add_markdown('Nothing planned yet.')
-            self.held_md = gui.add_markdown('')
             self.choose_dd = gui.add_dropdown('Plan', [NONE_SHOWN], visible=False,
                                               hint='Every plan of this session, newest first')
             self.step_bg = gui.add_button_group('Step', (OLDER, NEWER), visible=False)
@@ -203,6 +209,7 @@ class PlanPanel:
         if self.playback is None:
             self.time_md.content = self._why_nothing_to_play(record)
         self.info.refresh()
+        self.execute.refresh()
         self.send.refresh()
         self.checks.refresh()
         self.plots.refresh()
@@ -244,8 +251,9 @@ class PlanPanel:
     def _refresh_choice(self) -> None:
         history = self._session.history
         shown = self._session.shown_plan
-        options = [plan_option(r) for r in reversed(history.records)]
-        value = plan_option(shown) if shown is not None else NONE_SHOWN
+        self._executable = self._can_execute()
+        options = [plan_option(r, r.number in self._executable) for r in reversed(history.records)]
+        value = plan_option(shown, shown.number in self._executable) if shown is not None else NONE_SHOWN
         if shown is None:
             options = [NONE_SHOWN] + options
         if tuple(self.choose_dd.options) != tuple(options):
@@ -254,13 +262,24 @@ class PlanPanel:
         self.choose_dd.visible = bool(history.records)
         self.step_bg.visible = len(history.records) > 1
         held = history.last_published()
-        self.held_md.content = '' if held is None else (
-            f'A running `trajectory_executor` holds **#{held.number}** (the last plan published for it): its '
-            '`~/execute` service runs that one, whichever you preview.')
+        self.executor_md.content = '' if held is None else (
+            f'The executor\'s `~/execute` service would run **#{held.number}** (the last one it was given), '
+            'whichever you preview. **Execute** runs the shown plan.')
 
-    def refresh_readiness(self) -> None:
+    def _can_execute(self) -> frozenset:
+        """The numbers of the plans that could be executed now."""
+        return frozenset(r.number for r in self._session.history.records
+                         if not self._session.execution_blocker(r))
+
+    def refresh_execution(self) -> None:
+        self.execute.refresh()
         self.send.refresh()
         self.checks.refresh_notes()
+        # Not while planning: the button is then the planning's.
+        if not self._session.planning:
+            self.plan_btn.disabled = self._session.robot_moving()
+        if self._can_execute() != self._executable:
+            self._refresh_choice()
 
     def show(self, number: int) -> None:
         self.pause()
@@ -312,9 +331,9 @@ class PlanPanel:
             self._played_result = record.result
 
     def tick(self, now: float) -> None:
-        if now - self._last_refresh > REFRESH_PERIOD:
-            self._last_refresh = now
-            self.refresh_readiness()
+        if now - self._last_execute > EXECUTE_PERIOD:
+            self._last_execute = now
+            self.refresh_execution()
         if self._session.planning and now - self._last_progress > PROGRESS_PERIOD:
             self._last_progress = now
             self._show_progress()
